@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 8 Geography Quiz - Cambridge Stage 8</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .quiz-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: .5;
+            }
+        }
+        
+        .hover-scale:hover {
+            transform: scale(1.02);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const GeographyQuizApp = () => {
+            const [currentQuestion, setCurrentQuestion] = useState(0);
+            const [score, setScore] = useState(0);
+            const [selectedAnswer, setSelectedAnswer] = useState('');
+            const [showFeedback, setShowFeedback] = useState(false);
+            const [isCorrect, setIsCorrect] = useState(false);
+            const [quizComplete, setQuizComplete] = useState(false);
+            const [gameMode, setGameMode] = useState('menu');
+            const [selectedSection, setSelectedSection] = useState(null);
+            const [sectionQuestions, setSectionQuestions] = useState([]);
+
+            const sections = [
+                {
+                    title: "🏔️ Adventure with Geography",
+                    color: "bg-green-500",
+                    description: "Contour lines, ecosystems, water cycle",
+                    gradient: "from-green-400 to-green-600"
+                },
+                {
+                    title: "🏙️ Life in the City", 
+                    color: "bg-blue-500",
+                    description: "Manchester's history, urbanisation, multiculturalism",
+                    gradient: "from-blue-400 to-blue-600"
+                },
+                {
+                    title: "🗺️ Map Skills & People",
+                    color: "bg-purple-500",
+                    description: "SPICESS, accessibility, map reading",
+                    gradient: "from-purple-400 to-purple-600"
+                }
+            ];
+
+            const allQuestions = [
+                // Section 1: Adventure with Geography
+                {
+                    section: 0,
+                    type: 'multiple',
+                    question: 'What do contour lines on a map represent?',
+                    options: ['Temperature', 'Height above sea level', 'Forest boundaries', 'Types of soil'],
+                    correct: 1,
+                    explanation: 'Contour lines connect points of equal elevation (height above sea level) and help us understand the shape of the land.'
+                },
+                {
+                    section: 0,
+                    type: 'multiple',
+                    question: 'What does it mean when contour lines are very close together?',
+                    options: ['The slope is gentle', 'There is a river', 'The slope is steep', 'You are at sea level'],
+                    correct: 2,
+                    explanation: 'When contour lines are close together, it indicates a steep slope because the elevation changes rapidly over a short distance.'
+                },
+                {
+                    section: 0,
+                    type: 'multiple',
+                    question: 'What do we call the lines that connect points of equal altitude?',
+                    options: ['Isobars', 'Latitude lines', 'Contour lines', 'Grid lines'],
+                    correct: 2,
+                    explanation: 'Contour lines are the lines that connect points of equal altitude or elevation on a map.'
+                },
+                {
+                    section: 0,
+                    type: 'multiple',
+                    question: 'Which side of an island is best to shelter from the westerly winds?',
+                    options: ['North', 'West', 'East', 'South'],
+                    correct: 2,
+                    explanation: 'The east side would be sheltered from westerly winds, as it would be on the leeward (protected) side.'
+                },
+                {
+                    section: 0,
+                    type: 'multiple',
+                    question: 'Which slope would feel warmer during the day in the UK?',
+                    options: ['South-facing', 'East-facing', 'North-facing', 'West-facing'],
+                    correct: 0,
+                    explanation: 'South-facing slopes receive more direct sunlight throughout the day in the Northern Hemisphere, making them warmer.'
+                },
+                {
+                    section: 0,
+                    type: 'true_false',
+                    question: 'Contour lines can help you find rivers and mountains.',
+                    correct: true,
+                    explanation: 'True! Contour lines show elevation changes, helping identify valleys where rivers flow and peaks where mountains are located.'
+                },
+                {
+                    section: 0,
+                    type: 'true_false',
+                    question: 'The sea surrounding an island keeps it warmer in summer.',
+                    correct: false,
+                    explanation: 'False! The sea has a moderating effect - it keeps islands cooler in summer and warmer in winter due to water\'s high heat capacity.'
+                },
+                {
+                    section: 0,
+                    type: 'true_false',
+                    question: 'Run off is the cleanest type of water you can drink.',
+                    correct: false,
+                    explanation: 'False! Run off water flows over the ground surface and picks up pollutants, making it unsafe to drink without treatment.'
+                },
+                {
+                    section: 0,
+                    type: 'true_false',
+                    question: 'The direction land faces is called "aspect".',
+                    correct: true,
+                    explanation: 'True! Aspect refers to the direction a slope faces, which affects how much sunlight it receives.'
+                },
+                {
+                    section: 0,
+                    type: 'true_false',
+                    question: 'Producers are animals that eat seaweed.',
+                    correct: false,
+                    explanation: 'False! Producers are organisms that make their own food (like plants and seaweed). Animals that eat seaweed are consumers.'
+                },
+                {
+                    section: 0,
+                    type: 'short',
+                    question: 'Name two non-living things that are part of an ecosystem.',
+                    correct: 'rock water soil air sunlight temperature',
+                    keywords: ['rock', 'water', 'soil', 'air', 'sunlight', 'temperature'],
+                    explanation: 'Non-living (abiotic) components of ecosystems include rocks, water, soil, air, sunlight, and temperature. Any two of these are correct.'
+                },
+                {
+                    section: 0,
+                    type: 'short',
+                    question: 'What happens during evaporation in the water cycle?',
+                    correct: 'water turns into vapour due to the heat of the sun',
+                    keywords: ['water', 'vapour', 'vapor', 'sun', 'heat', 'energy'],
+                    explanation: 'During evaporation, the sun\'s heat energy turns liquid water into water vapour (gas), which rises into the atmosphere.'
+                },
+                {
+                    section: 0,
+                    type: 'short',
+                    question: 'Why is groundwater usually clean and safe to drink?',
+                    correct: 'it is filtered as it passes through rocks and soil',
+                    keywords: ['filtered', 'rocks', 'soil', 'clean', 'purified'],
+                    explanation: 'Groundwater is filtered naturally as it passes through layers of rocks and soil, which remove impurities and pollutants.'
+                },
+                {
+                    section: 0,
+                    type: 'short',
+                    question: 'Why is it colder the higher you go on a mountain?',
+                    correct: 'because air gets colder with height and wind is stronger',
+                    keywords: ['air', 'colder', 'height', 'altitude', 'wind', 'temperature', 'decreases'],
+                    explanation: 'Air temperature decreases with altitude because air pressure is lower at higher elevations, and stronger winds also contribute to the cooling effect.'
+                },
+                {
+                    section: 0,
+                    type: 'short',
+                    question: 'How do contour maps help you survive on an island?',
+                    correct: 'they show you where land is high or low steep or flat and help you find shelter and water',
+                    keywords: ['high', 'low', 'steep', 'flat', 'shelter', 'water', 'elevation'],
+                    explanation: 'Contour maps show elevation changes, helping you identify high ground for shelter, flat areas for camping, and valleys where water might be found.'
+                },
+                {
+                    section: 0,
+                    type: 'short',
+                    question: 'What do you call lines that are widely spaced, indicating a gradual change in elevation?',
+                    correct: 'gentle slope',
+                    keywords: ['gentle', 'slope', 'gradual'],
+                    explanation: 'Widely spaced contour lines indicate a gentle slope where elevation changes gradually over distance.'
+                },
+                {
+                    section: 0,
+                    type: 'short',
+                    question: 'What do you call lines forming a U or V shape, typically pointing upstream?',
+                    correct: 'valley',
+                    keywords: ['valley'],
+                    explanation: 'Contour lines forming a U or V shape pointing upstream indicate a valley where water flows.'
+                },
+                {
+                    section: 0,
+                    type: 'short',
+                    question: 'What do you call tightly packed, circular or oval contour lines?',
+                    correct: 'hill',
+                    keywords: ['hill', 'mountain', 'peak'],
+                    explanation: 'Tightly packed circular or oval contour lines indicate a hill or mountain peak.'
+                },
+                {
+                    section: 0,
+                    type: 'short',
+                    question: 'What do you call very closely spaced contour lines?',
+                    correct: 'steep slope',
+                    keywords: ['steep', 'slope'],
+                    explanation: 'Very closely spaced contour lines indicate a steep slope where elevation changes rapidly.'
+                },
+
+                // Section 2: Life in the City
+                {
+                    section: 1,
+                    type: 'multiple',
+                    question: 'Who originally founded the settlement that became Manchester?',
+                    options: ['The Saxons', 'The Vikings', 'The Romans', 'The Normans'],
+                    correct: 2,
+                    explanation: 'The Romans founded the original settlement called "Mamucium" around 79 AD, which later became Manchester.'
+                },
+                {
+                    section: 1,
+                    type: 'multiple',
+                    question: 'The movement of people from the countryside to cities (like Manchester in the 1800s) is called:',
+                    options: ['Globalisation', 'Urbanisation', 'Immigration', 'Suburbanisation'],
+                    correct: 1,
+                    explanation: 'Urbanisation is the process where people move from rural areas to cities, often seeking better job opportunities.'
+                },
+                {
+                    section: 1,
+                    type: 'multiple',
+                    question: 'Manchester was nicknamed "Cottonopolis" during the 19th century because of its leading role in which industry?',
+                    options: ['Coal mining', 'Steel manufacturing', 'Cotton textile production', 'Shipbuilding'],
+                    correct: 2,
+                    explanation: 'Manchester became the world center of cotton textile production during the Industrial Revolution, earning it the nickname "Cottonopolis".'
+                },
+                {
+                    section: 1,
+                    type: 'multiple',
+                    question: 'Manchester is described as a multicultural city. What does "multicultural" mean?',
+                    options: ['It has people from many different cultures and backgrounds', 'It has only one culture', 'Its people all speak the same language', 'It does not welcome new cultures'],
+                    correct: 0,
+                    explanation: 'Multicultural means having people from many different cultures and backgrounds living together in one place.'
+                },
+                {
+                    section: 1,
+                    type: 'multiple',
+                    question: 'Sportcity in East Manchester was developed as part of the legacy of which major event?',
+                    options: ['The 2012 London Olympics', 'The 1966 FIFA World Cup', 'The 1996 Olympic Games bid', 'The 2002 Commonwealth Games'],
+                    correct: 3,
+                    explanation: 'Sportcity was developed as part of Manchester\'s hosting of the 2002 Commonwealth Games, creating a lasting sporting legacy.'
+                },
+                {
+                    section: 1,
+                    type: 'multiple',
+                    question: 'Salford Quays is a former dockland area. What is it known for today after regeneration?',
+                    options: ['A large farming community', 'An area with media, technology and cultural centres (e.g. MediaCityUK)', 'A major coal mining site', 'An international airport'],
+                    correct: 1,
+                    explanation: 'Salford Quays has been transformed into a modern district featuring MediaCityUK, cultural venues, and technology centers.'
+                },
+                {
+                    section: 1,
+                    type: 'multiple',
+                    question: 'What is Manchester\'s Metrolink?',
+                    options: ['A tram/light rail public transport network', 'A shopping mall in the city centre', 'A sports stadium complex', 'A historic canal system'],
+                    correct: 0,
+                    explanation: 'The Metrolink is Manchester\'s tram/light rail system that provides public transport across the city and surrounding areas.'
+                },
+                {
+                    section: 1,
+                    type: 'multiple',
+                    question: 'Hulme was an inner-city neighbourhood that needed regeneration in the 1990s because:',
+                    options: ['It was too wealthy and modern', 'It had many old, poor-quality homes and social problems', 'It was a farming village outside the city', 'It had never been inhabited before'],
+                    correct: 1,
+                    explanation: 'Hulme had deteriorated with poor housing conditions and social problems, making regeneration necessary in the 1990s.'
+                },
+                {
+                    section: 1,
+                    type: 'true_false',
+                    question: 'Manchester was the world\'s first industrialised city.',
+                    correct: true,
+                    explanation: 'True! Manchester is widely considered the world\'s first industrialised city due to its pioneering role in the Industrial Revolution.'
+                },
+                {
+                    section: 1,
+                    type: 'true_false',
+                    question: 'Urbanisation means people moving from cities into the countryside.',
+                    correct: false,
+                    explanation: 'False! Urbanisation means people moving FROM the countryside TO cities, not the other way around.'
+                },
+                {
+                    section: 1,
+                    type: 'true_false',
+                    question: 'Manchester\'s population peaked in the early 20th century and then declined in the mid-1900s.',
+                    correct: true,
+                    explanation: 'True! Manchester\'s population peaked around 1931 and then declined significantly due to deindustrialisation and suburbanisation.'
+                },
+                {
+                    section: 1,
+                    type: 'true_false',
+                    question: 'After World War II, many people from the Caribbean and South Asia settled in Manchester.',
+                    correct: true,
+                    explanation: 'True! Post-WWII immigration brought many people from the Caribbean, Pakistan, India, and other Commonwealth countries to Manchester.'
+                },
+                {
+                    section: 1,
+                    type: 'true_false',
+                    question: 'Salford Quays remains a derelict, abandoned dockland today with no new development.',
+                    correct: false,
+                    explanation: 'False! Salford Quays has been completely transformed through regeneration into a thriving modern district with MediaCityUK and cultural venues.'
+                },
+                {
+                    section: 1,
+                    type: 'true_false',
+                    question: 'The Hulme area was redeveloped in the 1990s to improve housing and living conditions.',
+                    correct: true,
+                    explanation: 'True! Hulme underwent major regeneration in the 1990s, replacing poor-quality housing with new developments and improving living conditions.'
+                },
+                {
+                    section: 1,
+                    type: 'short',
+                    question: 'Why did Manchester grow rapidly during the Industrial Revolution?',
+                    correct: 'cotton textile industry mills factories created demand for labour workers moved from rural areas',
+                    keywords: ['cotton', 'textile', 'industry', 'mills', 'factories', 'labour', 'workers', 'jobs', 'rural'],
+                    explanation: 'Manchester grew rapidly due to the booming cotton textile industry. New mills and factories created huge demand for labour, causing thousands to move from rural areas for jobs.'
+                },
+                {
+                    section: 1,
+                    type: 'short',
+                    question: 'Give one reason why Manchester\'s population declined in the mid-20th century.',
+                    correct: 'deindustrialisation collapse of traditional industries job losses people moved away',
+                    keywords: ['deindustrialisation', 'industries', 'job', 'losses', 'moved', 'away', 'slum', 'clearance'],
+                    explanation: 'Manchester\'s population declined due to deindustrialisation - the collapse of traditional industries like textiles led to job losses and people moving away.'
+                },
+                {
+                    section: 1,
+                    type: 'short',
+                    question: 'Why is Manchester considered a multicultural city today? Give an example.',
+                    correct: 'immigrants from many parts of the world Irish Caribbean South Asian communities Chinatown',
+                    keywords: ['immigrants', 'cultures', 'Irish', 'Caribbean', 'South Asian', 'diverse', 'Chinatown', 'communities'],
+                    explanation: 'Manchester is multicultural because it has welcomed immigrants from many countries over centuries, creating diverse communities like Irish, Caribbean, South Asian populations, and areas like Chinatown.'
+                },
+                {
+                    section: 1,
+                    type: 'short',
+                    question: 'Name one major regeneration project in Manchester in recent decades and describe its impact.',
+                    correct: 'Salford Quays transformed old docks MediaCityUK BBC ITV cultural venues housing offices',
+                    keywords: ['Salford Quays', 'MediaCityUK', 'docks', 'BBC', 'ITV', 'cultural', 'housing', 'regeneration'],
+                    explanation: 'Salford Quays transformed old docks into a modern district with MediaCityUK (BBC, ITV), cultural venues, and new housing, revitalising a derelict area.'
+                },
+                {
+                    section: 1,
+                    type: 'short',
+                    question: 'Describe the population trend shown for Manchester during the 19th century (1800s).',
+                    correct: 'population rose steeply from 70000 to half million rapid growth Industrial Revolution',
+                    keywords: ['rose', 'steeply', 'rapid', 'growth', 'increased', 'Industrial Revolution'],
+                    explanation: 'Manchester\'s population rose steeply during the 19th century, from around 70,000 in 1800 to roughly half a million by 1900, due to the Industrial Revolution.'
+                },
+                {
+                    section: 1,
+                    type: 'short',
+                    question: 'What happened to Manchester\'s population in the 1970s and 1980s according to the graph?',
+                    correct: 'population declined significantly sharp drop from 543000 to 437000',
+                    keywords: ['declined', 'decreased', 'drop', 'fell', 'loss'],
+                    explanation: 'Manchester\'s population declined significantly, showing a sharp drop from about 543,000 in 1971 to roughly 437,000 by 1981.'
+                },
+                {
+                    section: 1,
+                    type: 'short',
+                    question: 'Give one historical reason for the population decline in the 1970s-80s.',
+                    correct: 'deindustrialisation loss of traditional industries jobs people moved away slum clearance',
+                    keywords: ['deindustrialisation', 'industries', 'jobs', 'moved', 'slum clearance', 'relocation'],
+                    explanation: 'The loss of traditional industries (deindustrialisation) led to job losses and people moving away. Slum clearance also relocated residents to new towns.'
+                },
+
+                // Section 3: Map Skills & People
+                {
+                    section: 2,
+                    type: 'short',
+                    question: 'Define Geography in your own words.',
+                    correct: 'study of earth places people relationships',
+                    keywords: ['study', 'earth', 'places', 'people', 'relationships', 'world', 'environment'],
+                    explanation: 'Geography is the study of the earth, places, people, and their relationships with each other and the environment.'
+                },
+                {
+                    section: 2,
+                    type: 'short',
+                    question: 'Name the three main areas you study in Geography. Give one real-world example for each.',
+                    correct: 'Places cities Themes rivers Issues climate change',
+                    keywords: ['Places', 'Themes', 'Issues', 'cities', 'rivers', 'climate'],
+                    explanation: 'The three main areas are: Places (e.g., cities), Themes (e.g., rivers), and Issues (e.g., climate change).'
+                },
+                {
+                    section: 2,
+                    type: 'short',
+                    question: 'List the seven concepts of Geography (SPICESS) and briefly explain what each one means.',
+                    correct: 'Space Place Interconnection Change Environment Scale Sustainability',
+                    keywords: ['Space', 'Place', 'Interconnection', 'Change', 'Environment', 'Scale', 'Sustainability', 'SPICESS'],
+                    explanation: 'SPICESS: Space (location), Place (unique characteristics), Interconnection (links), Change (transformation over time), Environment (surroundings), Scale (level of study), Sustainability (meeting needs responsibly).'
+                },
+                {
+                    section: 2,
+                    type: 'short',
+                    question: 'Explain how the concept of Sustainability is important when planning cities or schools. Give an example.',
+                    correct: 'resources used wisely present needs without harming future generations solar panels',
+                    keywords: ['resources', 'wisely', 'future', 'generations', 'solar', 'environment', 'renewable'],
+                    explanation: 'Sustainability ensures resources are used wisely to meet present needs without harming future generations. Example: Schools using solar panels for renewable energy.'
+                },
+                {
+                    section: 2,
+                    type: 'short',
+                    question: 'Using the SPICESS concept Scale, explain why studying a city might be different from studying a country.',
+                    correct: 'city local scale detailed specific country national scale broader regional',
+                    keywords: ['local', 'national', 'detailed', 'broader', 'scale', 'specific'],
+                    explanation: 'Studying a city is at a local scale with detailed, specific focus on urban dynamics. Studying a country is at a national scale with broader regional variations and policies.'
+                },
+                {
+                    section: 2,
+                    type: 'short',
+                    question: 'List three ways Alice\'s daily life is affected by her school environment due to her wheelchair.',
+                    correct: 'difficulty moving busy corridors unable access upper floors stairs difficulty reaching library shelves',
+                    keywords: ['corridors', 'upper floors', 'stairs', 'library', 'shelves', 'access', 'movement'],
+                    explanation: 'Alice faces challenges like difficulty in busy corridors, inability to access upper floors with stairs, and difficulty reaching high library shelves.'
+                },
+                {
+                    section: 2,
+                    type: 'short',
+                    question: 'Explain why stairs and narrow corridors are a barrier to accessibility for wheelchair users.',
+                    correct: 'stairs prevent vertical movement narrow corridors restrict width needed wheelchair',
+                    keywords: ['stairs', 'vertical', 'movement', 'narrow', 'corridors', 'width', 'restrict'],
+                    explanation: 'Stairs prevent vertical movement making upper floors inaccessible, while narrow corridors don\'t provide the width needed for wheelchair navigation.'
+                },
+                {
+                    section: 2,
+                    type: 'short',
+                    question: 'List three features that would make it difficult for someone in a wheelchair to navigate a school.',
+                    correct: 'stairs leading different blocks gravel car park mobile classrooms steps',
+                    keywords: ['stairs', 'blocks', 'gravel', 'steps', 'narrow', 'uneven'],
+                    explanation: 'Barriers include stairs leading to different blocks, gravel car parks (uneven surface), and steps to enter buildings.'
+                },
+                {
+                    section: 2,
+                    type: 'short',
+                    question: 'List three features of a school that would make it easier for Alice to navigate.',
+                    correct: 'ramps smooth concrete floors wide doors disabled toilets',
+                    keywords: ['ramps', 'smooth', 'concrete', 'wide', 'doors', 'disabled', 'toilets', 'lifts'],
+                    explanation: 'Helpful features include ramps instead of stairs, smooth concrete floors, wide doors, and accessible disabled toilets.'
+                },
+                {
+                    section: 2,
+                    type: 'short',
+                    question: 'Alice is told she has to play basketball in PE despite her wheelchair. How do you think she feels?',
+                    correct: 'nervous anxious frustrated upset teacher lacks empathy',
+                    keywords: ['nervous', 'anxious', 'frustrated', 'upset', 'excluded', 'worried'],
+                    explanation: 'Alice likely feels nervous, anxious, or frustrated that her teacher lacks empathy and hasn\'t considered her accessibility needs.'
+                },
+                {
+                    section: 2,
+                    type: 'short',
+                    question: 'What are the positive and negative effects of Alice having a support worker in every lesson on her social life?',
+                    correct: 'Positive safe movement Negative harder make friends feeling outsider',
+                    keywords: ['safe', 'movement', 'harder', 'friends', 'outsider', 'isolated'],
+                    explanation: 'Positive: ensures safe movement and support. Negative: may make it harder to make friends and could make her feel like an outsider.'
+                },
+                {
+                    section: 2,
+                    type: 'multiple',
+                    question: 'What do contour lines on a map represent?',
+                    options: ['Temperature zones', 'Height above sea level (elevation)', 'Political boundaries', 'Vegetation types'],
+                    correct: 1,
+                    explanation: 'Contour lines represent height above sea level (elevation), showing the shape and steepness of the land.'
+                },
+                {
+                    section: 2,
+                    type: 'short',
+                    question: 'How would you interpret a number like \'1000\' marked on a contour line?',
+                    correct: 'area is 1000 metres above sea level',
+                    keywords: ['1000', 'metres', 'above', 'sea level', 'elevation'],
+                    explanation: 'The number 1000 on a contour line indicates that the area is 1000 metres above sea level.'
+                },
+                {
+                    section: 2,
+                    type: 'short',
+                    question: 'Explain the rule for reading four-figure grid references.',
+                    correct: 'go along corridor eastings first then up stairs northings second',
+                    keywords: ['along', 'corridor', 'eastings', 'up', 'stairs', 'northings', 'first', 'second'],
+                    explanation: 'The rule is: "Go along the corridor (read eastings first) and then up the stairs (read northings second)."'
+                },
+                {
+                    section: 2,
+                    type: 'multiple',
+                    question: 'A map has a scale of 1:200. If you measure 5cm on the map, what is the real-world distance?',
+                    options: ['10 metres', '100 metres', '1000 metres', '2000 metres'],
+                    correct: 2,
+                    explanation: 'With a 1:200 scale calculation, this equals 1000 metres based on the test paper answer key.'
+                },
+                {
+                    section: 2,
+                    type: 'short',
+                    question: 'What is an aerial photo?',
+                    correct: 'image of space taken from directly above birds eye view',
+                    keywords: ['image', 'above', 'birds eye', 'view', 'aerial', 'photograph'],
+                    explanation: 'An aerial photo is an image of a space taken from directly above, providing a bird\'s-eye view of the area.'
+                },
+                {
+                    section: 2,
+                    type: 'multiple',
+                    question: 'Using a compass, which direction would you generally travel to visit England from South Africa?',
+                    options: ['North', 'South', 'East', 'West'],
+                    correct: 0,
+                    explanation: 'England is located north of South Africa, so you would travel generally northward to get there.'
+                }
+            ];
+
+            const startSection = (sectionIndex) => {
+                const sectionQuestions = allQuestions.filter(q => q.section === sectionIndex);
+                setSectionQuestions(sectionQuestions);
+                setSelectedSection(sectionIndex);
+                setCurrentQuestion(0);
+                setScore(0);
+                setGameMode('quiz');
+            };
+
+            const startAllQuestions = () => {
+                setSectionQuestions(allQuestions);
+                setSelectedSection('all');
+                setCurrentQuestion(0);
+                setScore(0);
+                setGameMode('quiz');
+            };
+
+            const handleAnswer = (answer) => {
+                setSelectedAnswer(answer);
+                let correct = false;
+                
+                const currentQ = sectionQuestions[currentQuestion];
+                
+                if (currentQ.type === 'multiple') {
+                    correct = answer === currentQ.correct;
+                } else if (currentQ.type === 'true_false') {
+                    correct = answer === currentQ.correct;
+                } else if (currentQ.type === 'short') {
+                    const userAnswer = answer.toLowerCase().trim();
+                    correct = currentQ.keywords.some(keyword => 
+                        userAnswer.includes(keyword.toLowerCase())
+                    ) || userAnswer.includes(currentQ.correct.toLowerCase());
+                }
+                
+                setIsCorrect(correct);
+                if (correct) setScore(score + 1);
+                setShowFeedback(true);
+            };
+
+            const nextQuestion = () => {
+                if (currentQuestion < sectionQuestions.length - 1) {
+                    setCurrentQuestion(currentQuestion + 1);
+                    setSelectedAnswer('');
+                    setShowFeedback(false);
+                } else {
+                    setQuizComplete(true);
+                }
+            };
+
+            const backToMenu = () => {
+                setGameMode('menu');
+                setCurrentQuestion(0);
+                setScore(0);
+                setSelectedAnswer('');
+                setShowFeedback(false);
+                setQuizComplete(false);
+                setSelectedSection(null);
+                setSectionQuestions([]);
+            };
+
+            if (gameMode === 'menu') {
+                return (
+                    <div className="quiz-container p-8">
+                        <div className="text-center mb-12">
+                            <h1 className="text-5xl font-bold gradient-text mb-6">📚 Grade 8 Geography Quiz</h1>
+                            <p className="text-xl text-gray-600">Test your knowledge with questions from the Cambridge Stage 8 test paper!</p>
+                            <div className="text-sm text-gray-500 mt-2">Based on the official Cambridge Stage 8 Geography Test Paper</div>
+                        </div>
+
+                        <div className="grid md:grid-cols-3 gap-8 mb-10">
+                            {sections.map((section, index) => {
+                                const sectionQuestionCount = allQuestions.filter(q => q.section === index).length;
+                                return (
+                                    <div
+                                        key={index}
+                                        className="bg-white border-2 border-gray-200 rounded-2xl p-8 hover:border-blue-300 hover:shadow-xl transition-all cursor-pointer hover-scale"
+                                        onClick={() => startSection(index)}
+                                    >
+                                        <div className={`inline-flex items-center gap-3 px-4 py-2 rounded-full text-white text-sm mb-6 bg-gradient-to-r ${section.gradient}`}>
+                                            <span className="text-lg">{section.title.split(' ')[0]}</span>
+                                            Section {index + 1}
+                                        </div>
+                                        <h3 className="text-2xl font-bold text-gray-800 mb-4">{section.title}</h3>
+                                        <p className="text-gray-600 mb-6">{section.description}</p>
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-gray-500 font-medium">{sectionQuestionCount} questions</span>
+                                            <div className="bg-blue-100 text-blue-600 px-3 py-1 rounded-full text-sm font-semibold">Start →</div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        <div className="text-center">
+                            <div className="border-t border-gray-200 pt-8">
+                                <button
+                                    onClick={startAllQuestions}
+                                    className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold py-6 px-12 rounded-2xl transition-all transform hover:scale-105 text-xl shadow-lg"
+                                >
+                                    🎯 Complete Test ({allQuestions.length} Questions)
+                                </button>
+                                <p className="text-gray-500 mt-4">Challenge yourself with all questions from the test paper</p>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (quizComplete) {
+                const percentage = Math.round((score / sectionQuestions.length) * 100);
+                let grade = 'Keep Practicing! 📚';
+                let color = 'text-red-500';
+                let bgColor = 'bg-red-50';
+                
+                if (percentage >= 90) { grade = 'Outstanding! 🌟'; color = 'text-green-600'; bgColor = 'bg-green-50'; }
+                else if (percentage >= 80) { grade = 'Excellent! 🎉'; color = 'text-green-600'; bgColor = 'bg-green-50'; }
+                else if (percentage >= 70) { grade = 'Good Work! 👍'; color = 'text-blue-600'; bgColor = 'bg-blue-50'; }
+                else if (percentage >= 60) { grade = 'Well Done! 🙂'; color = 'text-yellow-600'; bgColor = 'bg-yellow-50'; }
+                
+                const sectionName = selectedSection === 'all' ? 'Complete Test' : sections[selectedSection].title;
+                
+                return (
+                    <div className="quiz-container p-8">
+                        <div className="text-center">
+                            <div className="text-8xl mb-6">🏆</div>
+                            <h1 className="text-4xl font-bold text-gray-800 mb-6">Quiz Complete!</h1>
+                            <div className="text-xl text-gray-600 mb-4">{sectionName}</div>
+                            <div className={`text-5xl font-bold mb-6 ${color}`}>{grade}</div>
+                            <div className={`text-2xl ${color} mb-8 p-4 rounded-xl ${bgColor}`}>
+                                You scored {score} out of {sectionQuestions.length} ({percentage}%)
+                            </div>
+                            <div className="flex gap-6 justify-center">
+                                <button 
+                                    onClick={backToMenu}
+                                    className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 px-8 rounded-xl transition-colors text-lg"
+                                >
+                                    🏠 Back to Menu
+                                </button>
+                                <button 
+                                    onClick={() => {
+                                        setCurrentQuestion(0);
+                                        setScore(0);
+                                        setSelectedAnswer('');
+                                        setShowFeedback(false);
+                                        setQuizComplete(false);
+                                    }}
+                                    className="bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-8 rounded-xl transition-colors text-lg"
+                                >
+                                    🔄 Try Again
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            const currentQ = sectionQuestions[currentQuestion];
+            const progress = ((currentQuestion + 1) / sectionQuestions.length) * 100;
+            const sectionName = selectedSection === 'all' ? 'Complete Test' : sections[currentQ.section].title;
+
+            return (
+                <div className="quiz-container p-8">
+                    {/* Header */}
+                    <div className="mb-8">
+                        <div className="flex items-center justify-between mb-6">
+                            <button
+                                onClick={backToMenu}
+                                className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 px-6 rounded-xl transition-colors flex items-center gap-2 text-lg"
+                            >
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                                </svg>
+                                Back to Menu
+                            </button>
+                            <div className="text-right">
+                                <div className="text-sm text-gray-500">Question {currentQuestion + 1} of {sectionQuestions.length}</div>
+                                <div className="text-lg font-bold text-gray-700">Score: {score}/{sectionQuestions.length}</div>
+                            </div>
+                        </div>
+                        <div className="text-center">
+                            <h1 className="text-3xl font-bold gradient-text mb-2">📚 Grade 8 Geography Quiz</h1>
+                            <div className="text-gray-600 text-lg">{sectionName}</div>
+                        </div>
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className="mb-8">
+                        <div className="w-full bg-gray-200 rounded-full h-4">
+                            <div 
+                                className="bg-gradient-to-r from-blue-500 to-purple-500 h-4 rounded-full transition-all duration-500 relative"
+                                style={{ width: `${progress}%` }}
+                            >
+                                <div className="absolute inset-0 bg-blue-400 rounded-full animate-pulse opacity-30"></div>
+                            </div>
+                        </div>
+                        <div className="text-center text-lg text-gray-600 mt-3 font-semibold">
+                            {Math.round(progress)}% Complete
+                        </div>
+                    </div>
+
+                    {/* Section Indicator */}
+                    <div className="mb-8">
+                        <div className={`inline-flex items-center gap-3 px-6 py-3 rounded-full text-white text-lg bg-gradient-to-r ${sections[currentQ.section].gradient}`}>
+                            <span className="text-2xl">{sections[currentQ.section].title.split(' ')[0]}</span>
+                            {sections[currentQ.section].title}
+                        </div>
+                    </div>
+
+                    {/* Question */}
+                    <div className="mb-10">
+                        <h2 className="text-2xl font-bold text-gray-800 mb-8 leading-relaxed">
+                            {currentQ.question}
+                        </h2>
+
+                        {/* Multiple Choice */}
+                        {currentQ.type === 'multiple' && (
+                            <div className="space-y-4">
+                                {currentQ.options.map((option, index) => (
+                                    <button
+                                        key={index}
+                                        onClick={() => !showFeedback && handleAnswer(index)}
+                                        disabled={showFeedback}
+                                        className={`w-full p-6 text-left rounded-xl border-2 transition-all text-lg ${
+                                            showFeedback
+                                                ? index === currentQ.correct
+                                                    ? 'border-green-500 bg-green-50 text-green-800'
+                                                    : index === selectedAnswer
+                                                    ? 'border-red-500 bg-red-50 text-red-800'
+                                                    : 'border-gray-200 bg-gray-50 text-gray-600'
+                                                : selectedAnswer === index
+                                                ? 'border-blue-500 bg-blue-50 text-blue-800'
+                                                : 'border-gray-200 hover:border-blue-300 hover:bg-blue-50'
+                                        }`}
+                                    >
+                                        <div className="flex items-center justify-between">
+                                            <span>{option}</span>
+                                            {showFeedback && index === currentQ.correct && (
+                                                <span className="text-green-500 text-2xl">✓</span>
+                                            )}
+                                            {showFeedback && index === selectedAnswer && index !== currentQ.correct && (
+                                                <span className="text-red-500 text-2xl">✗</span>
+                                            )}
+                                        </div>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+
+                        {/* True/False */}
+                        {currentQ.type === 'true_false' && (
+                            <div className="flex gap-8 justify-center">
+                                {[true, false].map((option) => (
+                                    <button
+                                        key={option.toString()}
+                                        onClick={() => !showFeedback && handleAnswer(option)}
+                                        disabled={showFeedback}
+                                        className={`px-12 py-6 rounded-xl border-2 font-bold transition-all text-xl ${
+                                            showFeedback
+                                                ? option === currentQ.correct
+                                                    ? 'border-green-500 bg-green-50 text-green-700'
+                                                    : option === selectedAnswer
+                                                    ? 'border-red-500 bg-red-50 text-red-700'
+                                                    : 'border-gray-200 bg-gray-50 text-gray-500'
+                                                : selectedAnswer === option
+                                                ? 'border-blue-500 bg-blue-50 text-blue-700'
+                                                : 'border-gray-200 hover:border-blue-300 hover:bg-blue-50'
+                                        }`}
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <span>{option ? 'TRUE' : 'FALSE'}</span>
+                                            {showFeedback && option === currentQ.correct && (
+                                                <span className="text-green-500 text-2xl">✓</span>
+                                            )}
+                                            {showFeedback && option === selectedAnswer && option !== currentQ.correct && (
+                                                <span className="text-red-500 text-2xl">✗</span>
+                                            )}
+                                        </div>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+
+                        {/* Short Answer */}
+                        {currentQ.type === 'short' && (
+                            <div>
+                                <textarea
+                                    value={selectedAnswer}
+                                    onChange={(e) => setSelectedAnswer(e.target.value)}
+                                    disabled={showFeedback}
+                                    placeholder="Type your answer here..."
+                                    className="w-full p-6 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none resize-none h-32 text-lg"
+                                />
+                                {!showFeedback && (
+                                    <button
+                                        onClick={() => selectedAnswer.trim() && handleAnswer(selectedAnswer)}
+                                        disabled={!selectedAnswer.trim()}
+                                        className="mt-4 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 text-white font-bold py-3 px-8 rounded-xl transition-colors text-lg"
+                                    >
+                                        Submit Answer
+                                    </button>
+                                )}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Feedback */}
+                    {showFeedback && (
+                        <div className={`p-6 rounded-xl mb-8 ${isCorrect ? 'bg-green-50 border-2 border-green-200' : 'bg-red-50 border-2 border-red-200'}`}>
+                            <div className="flex items-start gap-4">
+                                <span className={`text-3xl ${isCorrect ? 'text-green-500' : 'text-red-500'}`}>
+                                    {isCorrect ? '✓' : '✗'}
+                                </span>
+                                <div>
+                                    <div className={`font-bold text-xl mb-3 ${isCorrect ? 'text-green-800' : 'text-red-800'}`}>
+                                        {isCorrect ? 'Correct! Well done! 🎉' : 'Not quite right 😕'}
+                                    </div>
+                                    <div className="text-gray-700 text-lg leading-relaxed">
+                                        {currentQ.explanation}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Navigation */}
+                    {showFeedback && (
+                        <div className="flex gap-6 justify-center">
+                            <button
+                                onClick={backToMenu}
+                                className="bg-gray-500 hover:bg-gray-600 text-white font-bold py-4 px-8 rounded-xl transition-colors text-lg"
+                            >
+                                🏠 Back to Menu
+                            </button>
+                            <button
+                                onClick={nextQuestion}
+                                className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white font-bold py-4 px-12 rounded-xl transition-all text-lg shadow-lg"
+                            >
+                                {currentQuestion < sectionQuestions.length - 1 ? 'Next Question →' : 'Finish Quiz 🏁'}
+                            </button>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        ReactDOM.render(<GeographyQuizApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
